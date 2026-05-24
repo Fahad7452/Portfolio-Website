@@ -3,17 +3,24 @@ import { RGBELoader } from "three-stdlib";
 import { gsap } from "gsap";
 
 const setLighting = (scene: THREE.Scene) => {
-  const directionalLight = new THREE.DirectionalLight(0xc7a9ff, 0);
-  directionalLight.intensity = 0;
-  directionalLight.position.set(-0.47, -0.32, -1);
-  directionalLight.castShadow = true;
-  directionalLight.shadow.mapSize.width = 1024;
-  directionalLight.shadow.mapSize.height = 1024;
-  directionalLight.shadow.camera.near = 0.5;
-  directionalLight.shadow.camera.far = 50;
-  scene.add(directionalLight);
+  const keyLight = new THREE.DirectionalLight(0xffdfcf, 0);
+  keyLight.position.set(-2.5, 3.8, 4);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.width = 1024;
+  keyLight.shadow.mapSize.height = 1024;
+  keyLight.shadow.camera.near = 0.5;
+  keyLight.shadow.camera.far = 50;
+  scene.add(keyLight);
 
-  const pointLight = new THREE.PointLight(0xc2a4ff, 0, 100, 3);
+  const tealFillLight = new THREE.DirectionalLight(0x5affee, 0);
+  tealFillLight.position.set(-4, -1.2, 2);
+  scene.add(tealFillLight);
+
+  const pinkRimLight = new THREE.DirectionalLight(0xff5ca8, 0);
+  pinkRimLight.position.set(3.5, 2.5, -3);
+  scene.add(pinkRimLight);
+
+  const pointLight = new THREE.PointLight(0xd9b5ff, 0, 100, 3);
   pointLight.position.set(3, 12, 4);
   pointLight.castShadow = true;
   scene.add(pointLight);
@@ -38,12 +45,22 @@ const setLighting = (scene: THREE.Scene) => {
   const ease = "power2.inOut";
   function turnOnLights() {
     gsap.to(scene, {
-      environmentIntensity: 0.64,
+      environmentIntensity: 0.58,
       duration: duration,
       ease: ease,
     });
-    gsap.to(directionalLight, {
-      intensity: 1,
+    gsap.to(keyLight, {
+      intensity: 0.92,
+      duration: duration,
+      ease: ease,
+    });
+    gsap.to(tealFillLight, {
+      intensity: 0.55,
+      duration: duration,
+      ease: ease,
+    });
+    gsap.to(pinkRimLight, {
+      intensity: 0.78,
       duration: duration,
       ease: ease,
     });

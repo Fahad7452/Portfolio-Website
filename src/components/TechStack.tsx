@@ -1,8 +1,10 @@
 import * as THREE from "three";
-import { useRef, useMemo, useState, useEffect } from "react";
+import { useRef, useMemo, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { EffectComposer, N8AO } from "@react-three/postprocessing";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   BallCollider,
   Physics,
@@ -10,6 +12,8 @@ import {
   CylinderCollider,
   RapierRigidBody,
 } from "@react-three/rapier";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const textureLoader = new THREE.TextureLoader();
 const imageUrls = [
@@ -28,22 +32,28 @@ const sphereGeometry = new THREE.SphereGeometry(1, 28, 28);
 
 const spheres = [...Array(30)].map(() => ({
   scale: [0.7, 1, 0.8, 1, 1][Math.floor(Math.random() * 5)],
+  position: [
+    THREE.MathUtils.randFloatSpread(8),
+    THREE.MathUtils.randFloatSpread(4) - 1.2,
+    THREE.MathUtils.randFloatSpread(5),
+  ] as [number, number, number],
+  materialIndex: Math.floor(Math.random() * imageUrls.length),
 }));
 
 type SphereProps = {
   vec?: THREE.Vector3;
   scale: number;
-  r?: typeof THREE.MathUtils.randFloatSpread;
   material: THREE.MeshPhysicalMaterial;
   isActive: boolean;
+  position: [number, number, number];
 };
 
 function SphereGeo({
   vec = new THREE.Vector3(),
   scale,
-  r = THREE.MathUtils.randFloatSpread,
   material,
   isActive,
+  position,
 }: SphereProps) {
   const api = useRef<RapierRigidBody | null>(null);
 
@@ -52,14 +62,9 @@ function SphereGeo({
     delta = Math.min(0.1, delta);
     const impulse = vec
       .copy(api.current!.translation())
+      .sub(new THREE.Vector3(0, -1.4, 0))
       .normalize()
-      .multiply(
-        new THREE.Vector3(
-          -50 * delta * scale,
-          -150 * delta * scale,
-          -50 * delta * scale
-        )
-      );
+      .multiplyScalar(-32 * delta * scale);
 
     api.current?.applyImpulse(impulse, true);
   });
@@ -69,7 +74,7 @@ function SphereGeo({
       linearDamping={0.75}
       angularDamping={0.15}
       friction={0.2}
-      position={[r(20), r(20) - 25, r(20) - 10]}
+      position={position}
       ref={api}
       colliders={false}
     >
@@ -125,32 +130,14 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
 }
 
 const TechStack = () => {
-  const [isActive, setIsActive] = useState(false);
-
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY || document.documentElement.scrollTop;
-      const threshold = document
-        .getElementById("work")!
-        .getBoundingClientRect().top;
-      setIsActive(scrollY > threshold);
-    };
-    document.querySelectorAll(".header a").forEach((elem) => {
-      const element = elem as HTMLAnchorElement;
-      element.addEventListener("click", () => {
-        const interval = setInterval(() => {
-          handleScroll();
-        }, 10);
-        setTimeout(() => {
-          clearInterval(interval);
-        }, 1000);
-      });
-    });
-    window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    const refresh = window.setTimeout(() => {
+      ScrollTrigger.refresh(true);
+    }, 100);
+
+    return () => window.clearTimeout(refresh);
   }, []);
+
   const materials = useMemo(() => {
     return textures.map(
       (texture) =>
@@ -188,13 +175,13 @@ const TechStack = () => {
         />
         <directionalLight position={[0, 5, -4]} intensity={2} />
         <Physics gravity={[0, 0, 0]}>
-          <Pointer isActive={isActive} />
+          <Pointer isActive />
           {spheres.map((props, i) => (
             <SphereGeo
               key={i}
               {...props}
-              material={materials[Math.floor(Math.random() * materials.length)]}
-              isActive={isActive}
+              material={materials[props.materialIndex]}
+              isActive
             />
           ))}
         </Physics>

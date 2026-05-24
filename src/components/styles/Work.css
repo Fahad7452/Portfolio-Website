@@ -10,6 +10,11 @@
   transition: 0s;
   height: 100vh;
   box-sizing: border-box;
+  position: relative;
+  z-index: 100;
+  overflow: hidden;
+  background-color: var(--backgroundColor);
+  transform: translateZ(0);
   will-change: transform;
 }
 .work-container {
@@ -18,6 +23,8 @@
   flex-direction: column;
   height: 100%;
   align-content: stretch;
+  position: relative;
+  z-index: 1;
 }
 .work-flex {
   width: 100%;
